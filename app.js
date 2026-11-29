@@ -459,14 +459,20 @@ async function doSignIn() {
 
 /* ---------- access gate ---------- */
 const C = () => window.PT_CONFIG || {};
-function gateOn() { return !!(C().allowlistSheetUrl || (Array.isArray(C().allowedUsers) && C().allowedUsers.length)); }
+function gateOn() { return !!(C().allowlistSheetUrl || (C().allowedUsers || []).length || (C().allowedHashes || []).length); }
 function baked() { return (C().allowedUsers || []).map(s => String(s).toLowerCase()); }
-// Approved = always-approved config emails ∪ the published sheet. Fails CLOSED:
-// if the sheet can't be read, only the baked-in emails get in.
+async function sha256(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+// Approved = baked emails ∪ baked SHA-256 hashes ∪ the published sheet.
+// Fails CLOSED: if the sheet can't be read, only the baked-in people get in.
 async function isApproved(email) {
   if (!email) return false;
   email = email.toLowerCase();
   if (baked().includes(email)) return true;
+  const hashes = (C().allowedHashes || []).map(s => String(s).toLowerCase());
+  if (hashes.length) { try { if (hashes.includes(await sha256(email))) return true; } catch {} }
   const url = C().allowlistSheetUrl;
   if (!url) return false;
   try { showLock("checking"); const set = await D.fetchAllowlist(url); return set.has(email); }

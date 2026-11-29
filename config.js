@@ -15,11 +15,18 @@ window.PT_CONFIG = {
   //    and paste that CSV link here. Flip a row's "Allowed" to No to cut access.
   allowlistSheetUrl: "",
   //
-  // 2) Always-approved emails baked in (optional). Keep yourself / admins here
-  //    so you can still get in if the sheet is ever unreachable. Lower-case.
-  //    Leave both this list empty AND the URL empty to let anyone use the app.
-  allowedUsers: [
-    "yeeyong0223@gmail.com",
+  // 2) Always-approved people, baked in. Two ways:
+  //    - allowedUsers: plain emails (readable by anyone browsing this repo).
+  //    - allowedHashes: SHA-256 of each lower-cased email, so the actual
+  //      addresses are NOT shown in the public code. To add someone, hash
+  //      their email (any "sha256" tool, or ask Claude) and paste the hash.
+  //    Keep at least yourself approved here so you can get in if a sheet is
+  //    ever unreachable. Leave everything empty (and the URL empty) to let
+  //    anyone use the app.
+  allowedUsers: [],
+  allowedHashes: [
+    "13e67815f6f36a20613fc5c3169630b0a36e0feb994dbb1bb81cff54a6bbe76b", // approved user 1
+    "97e8a7e7a1bed6666f091252d655528ae9963bc15c501da21d28317aa0709e91", // approved user 2
   ],
   //
   // The STRONG gate is Google's own "Test users" list (see README): add the
