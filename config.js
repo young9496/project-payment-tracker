@@ -19,7 +19,7 @@ window.PT_CONFIG = {
   //    so you can still get in if the sheet is ever unreachable. Lower-case.
   //    Leave both this list empty AND the URL empty to let anyone use the app.
   allowedUsers: [
-    // "you@company.com",
+    "yeeyong0223@gmail.com",
   ],
   //
   // The STRONG gate is Google's own "Test users" list (see README): add the
