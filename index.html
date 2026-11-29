@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17AEA8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tracker">
+<title>Project Payment Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap">
+<style>
+/* Layout: teal rail on the left (bottom bar on phones), soft panels on an aqua ground. */
+:root{
+  --bg:#E3F2F2; --panel:#FFFFFF; --panel-2:#F2F8F8; --line:#D3E5E6;
+  --ink:#1E2C3B; --ink-2:#56677A; --ink-3:#8393A3;
+  --teal:#17AEA8; --teal-ink:#0A7A75; --teal-soft:#D2EFED;
+  --yellow:#F5C242; --yellow-soft:#FBEEC6; --on-yellow:#2A220C;
+  --indigo:#5A5AD4; --indigo-soft:#E4E4FA;
+  --ok:#2A9A60; --ok-soft:#DCF2E5; --warn:#C87A12; --warn-soft:#FBEAD1; --crit:#D2404C; --crit-soft:#F9DDE0;
+  --rail:#17AEA8; --rail-ink:#FFFFFF; --rail-active:rgba(255,255,255,.22);
+  --btn:#0A7A75; --btn-ink:#FFFFFF;
+  --shadow:0 1px 2px rgba(18,62,70,.06),0 8px 24px rgba(18,62,70,.06);
+  --backdrop:rgba(12,36,42,.45);
+  --f-ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-num:"Sora","Plus Jakarta Sans",system-ui,sans-serif;
+  --r:18px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C181C; --panel:#142328; --panel-2:#1A2D33; --line:#264047;
+  --ink:#E3EEF0; --ink-2:#A2B4BA; --ink-3:#6F868D;
+  --teal:#34C6BF; --teal-ink:#62D9D2; --teal-soft:#113A3B;
+  --yellow:#F2C14E; --yellow-soft:#3A3118; --on-yellow:#2A220C;
+  --indigo:#8D8EF2; --indigo-soft:#252A52;
+  --ok:#4CC486; --ok-soft:#153525; --warn:#F0A64A; --warn-soft:#3A2911; --crit:#F2727C; --crit-soft:#3D1C20;
+  --rail:#0F3A3B; --rail-ink:#CDF2EF; --rail-active:rgba(98,217,210,.18);
+  --btn:#34C6BF; --btn-ink:#062426;
+  --shadow:0 1px 2px rgba(0,0,0,.35); --backdrop:rgba(0,0,0,.6);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C181C; --panel:#142328; --panel-2:#1A2D33; --line:#264047;
+  --ink:#E3EEF0; --ink-2:#A2B4BA; --ink-3:#6F868D;
+  --teal:#34C6BF; --teal-ink:#62D9D2; --teal-soft:#113A3B;
+  --yellow:#F2C14E; --yellow-soft:#3A3118; --on-yellow:#2A220C;
+  --indigo:#8D8EF2; --indigo-soft:#252A52;
+  --ok:#4CC486; --ok-soft:#153525; --warn:#F0A64A; --warn-soft:#3A2911; --crit:#F2727C; --crit-soft:#3D1C20;
+  --rail:#0F3A3B; --rail-ink:#CDF2EF; --rail-active:rgba(98,217,210,.18);
+  --btn:#34C6BF; --btn-ink:#062426;
+  --shadow:0 1px 2px rgba(0,0,0,.35); --backdrop:rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+h1,h2,h3{margin:0;text-wrap:balance}
+img{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.app{display:grid;grid-template-columns:96px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:env(safe-area-inset-top);height:calc(100vh - env(safe-area-inset-top));background:var(--rail);color:var(--rail-ink);display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 10px 18px max(10px,env(safe-area-inset-left));border-radius:0 24px 24px 0}
+.brand{width:46px;height:46px;border-radius:50%;background:var(--rail-ink);color:var(--rail);display:grid;place-items:center;font:700 15px/1 var(--f-num);margin-bottom:12px}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;width:74px;padding:9px 4px;border-radius:14px;color:inherit;text-decoration:none;font-size:11px;font-weight:600;opacity:.82;cursor:pointer}
+.rail a:hover{opacity:1;background:var(--rail-active)}
+.rail a[aria-current="page"]{opacity:1;background:var(--rail-active)}
+.rail svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.main{min-width:0;padding-block:24px 40px;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+@media(min-width:900px){.main{padding-left:28px;padding-right:max(28px,env(safe-area-inset-right))}}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:18px}
+.top h1{font:600 24px/1.15 var(--f-num);letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:var(--ink-2)}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px}
+.banner{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:var(--yellow-soft);color:var(--ink);font-weight:500;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.view{min-width:0}
+
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-4{grid-column:span 4}
+.panel{background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.panel h2{font:600 15px/1.3 var(--f-num)}
+.muted{color:var(--ink-2)}
+.tag{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--panel-2);border-radius:999px;padding:3px 10px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.kpi{display:flex;flex-direction:column;gap:6px}
+.kpi-top{display:flex;justify-content:space-between;align-items:center}
+.kpi-label{font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.kpi-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-ink)}
+.kpi-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.kpi-val{font:600 25px/1.1 var(--f-num);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi-sub{font-size:12.5px;color:var(--ink-3)}
+.kpi.t-yellow .kpi-ic{background:var(--yellow-soft);color:var(--warn)}
+.kpi.t-indigo .kpi-ic{background:var(--indigo-soft);color:var(--indigo)}
+.kpi.t-crit .kpi-ic{background:var(--crit-soft);color:var(--crit)}
+.kpi.t-ok .kpi-ic{background:var(--ok-soft);color:var(--ok)}
+.kpi.hot .kpi-val{color:var(--crit)}
+.kpi.pos .kpi-val{color:var(--ok)}
+.kpi.neg .kpi-val{color:var(--crit)}
+
+.rem-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto}
+.rem{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;padding:12px;border-radius:14px;background:var(--panel-2)}
+.sev{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;grid-row:span 2;font-weight:700}
+.rem.crit .sev{background:var(--crit-soft);color:var(--crit)}
+.rem.warn .sev{background:var(--warn-soft);color:var(--warn)}
+.rem.info .sev{background:var(--teal-soft);color:var(--teal-ink)}
+.rem-title{font-weight:700;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.rem-title .proj{font-weight:500;color:var(--ink-2)}
+.rem-text{color:var(--ink-2);font-size:13px}
+.rem-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;align-items:center}
+.empty{color:var(--ink-2);padding:14px;border-radius:14px;background:var(--panel-2)}
+.empty strong{color:var(--ink)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:11px;padding:9px 15px;font-weight:600;cursor:pointer;background:var(--panel-2);color:var(--ink);text-decoration:none;white-space:nowrap}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.primary{background:var(--btn);color:var(--btn-ink)}
+.btn.yellow{background:var(--yellow);color:var(--on-yellow)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.ghost:hover{background:var(--panel-2)}
+.btn.danger{background:transparent;border-color:var(--crit);color:var(--crit)}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.lnk{background:none;border:0;padding:0;color:var(--teal-ink);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-size:12.5px}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;font-size:18px;line-height:1;color:var(--ink-2)}
+
+.cal-nav{display:flex;gap:6px;align-items:center}
+.cal-title{font-weight:600;min-width:120px;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-2)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* mini calendar on overview */
+.cal-head,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal-head span{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;padding:4px 0}
+.cd{position:relative;aspect-ratio:1;border:0;border-radius:50%;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink)}
+.cd:hover{background:var(--panel-2)}.cd.empty{cursor:default}.cd.today{box-shadow:inset 0 0 0 2px var(--teal)}.cd.sel{background:var(--teal-soft)}
+.dots{display:flex;gap:3px;height:5px;margin-top:2px}.dots b{width:5px;height:5px;border-radius:50%}
+.dw{background:var(--teal)}.dp{background:var(--yellow)}.dt{background:var(--indigo)}
+.day-list{list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.day-list li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;font-size:13px}
+.day-list .when{color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* big calendar */
+.bigcal{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+.bc-head,.bc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.bc-head span{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;padding:0 6px 4px}
+.bc-day{min-height:104px;border-radius:12px;background:var(--panel-2);border:1px solid transparent;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:left;min-width:0;color:var(--ink)}
+.bc-day:hover{border-color:var(--line)}.bc-day.out{background:transparent;cursor:default}
+.bc-day.today .bc-n{background:var(--teal);color:var(--btn-ink)}.bc-day.sel{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.bc-n{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.ev{display:block;font-size:11px;font-weight:600;line-height:1.25;padding:2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-start{background:var(--indigo-soft);color:var(--indigo)}.c-work{background:var(--teal-soft);color:var(--teal-ink)}
+.c-pay{background:var(--yellow-soft);color:var(--ink)}.c-check{background:transparent;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+.c-insight{background:var(--crit-soft);color:var(--crit)}
+.c-todo{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.c-todo.done{text-decoration:line-through;color:var(--ink-3)}
+.ev-more{font-size:11px;color:var(--ink-3);padding:0 6px}
+.bc-dots{display:none;gap:3px;flex-wrap:wrap;padding:0 2px}.bc-dots b{width:6px;height:6px;border-radius:50%}
+.day-panel{position:sticky;top:calc(16px + env(safe-area-inset-top))}
+.day-panel h2{font:600 17px/1.3 var(--f-num);margin-bottom:12px}
+.di{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:var(--panel-2);font-size:13px;margin-bottom:8px}
+.di input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--teal-ink)}
+.di .k{font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--ink-3);display:block}
+.di.done .t{text-decoration:line-through;color:var(--ink-3)}
+
+.pipe{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));position:relative}
+.pipe::before{content:"";position:absolute;left:8%;right:8%;top:44px;height:3px;border-radius:2px;background:var(--indigo-soft)}
+.stage{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;text-align:center}
+.stage button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:12px;padding:4px}
+.stage button:focus-visible{outline:2px solid var(--teal)}
+.stage-name{font-size:10.5px;font-weight:700;background:var(--teal-soft);color:var(--teal-ink);padding:5px 6px;border-radius:8px;min-height:30px;display:flex;align-items:center;text-align:center;line-height:1.15}
+.node{width:16px;height:16px;border-radius:50%;background:var(--panel);border:3px solid var(--indigo);position:relative;z-index:1}
+.stage.has .node{background:var(--indigo)}
+.stage-count{font:600 18px/1 var(--f-num);font-variant-numeric:tabular-nums;background:var(--yellow-soft);color:var(--ink);padding:6px 10px;border-radius:9px;min-width:38px}
+.pipe-note{margin:14px 0 0;font-size:12.5px;color:var(--ink-3)}
+
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.donut{width:150px;height:150px;max-width:100%}
+.donut-meta{font-size:13px;color:var(--ink-2)}.donut-meta strong{color:var(--ink)}
+
+.chart-wrap{overflow-x:auto}
+.chart{width:100%;min-width:480px;height:auto;display:block}
+.chart text{font-family:var(--f-ui);font-size:11px;fill:var(--ink-3)}
+.chart .cur{fill:var(--ink);font-weight:700}
+.chart-empty{font-size:13px;color:var(--ink-2);margin:6px 0 0}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+.toolbar input[type=search]{max-width:300px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--teal-ink);border-color:var(--teal-ink);color:var(--panel)}
+.chip .c{font-variant-numeric:tabular-nums;opacity:.8;margin-left:4px}
+
+.table-wrap{overflow-x:auto;margin:0 -6px}
+.tbl{width:100%;border-collapse:collapse;min-width:820px}
+.tbl th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);text-align:left;padding:8px 10px;white-space:nowrap}
+.tbl td{padding:12px 10px;border-top:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl .pname{font-weight:700}.tbl .pclient{font-size:12.5px;color:var(--ink-2)}
+.tbl .small{font-size:12px;color:var(--ink-3)}.tbl .small.late{color:var(--crit);font-weight:600}.tbl .small.soon{color:var(--warn);font-weight:600}
+.tbl tr.sub td{border-top:0;padding-top:0}
+.tbl tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.neg{color:var(--crit)}
+.ex{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--indigo);background:var(--indigo-soft);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.st-sel{width:auto;min-width:150px;padding:6px 8px;font-size:13px}
+.prog{display:flex;gap:3px;width:96px}.prog span{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog span.on{background:var(--teal)}.prog.done span.on{background:var(--ok)}
+.hist{list-style:none;margin:0;padding:10px 12px;border-radius:12px;background:var(--panel-2);display:flex;flex-direction:column;gap:6px}
+.hist li{display:grid;grid-template-columns:100px 120px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
+.hist .src{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--ink-3)}
+
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-paid{background:var(--ok-soft);color:var(--ok)}.p-partial{background:var(--indigo-soft);color:var(--indigo)}
+.p-due_soon{background:var(--warn-soft);color:var(--warn)}.p-overdue{background:var(--crit-soft);color:var(--crit)}
+.p-pending{background:var(--teal-soft);color:var(--teal-ink)}.p-nodate,.p-nofee{background:var(--panel-2);color:var(--ink-2)}
+
+input,select,textarea{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink)}
+textarea{resize:vertical}
+.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-2);min-width:0}
+.f input,.f select,.f textarea{font-size:15px;font-weight:500}
+.hint{margin:0;font-size:12.5px;font-weight:500;color:var(--teal-ink)}
+.settings{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:flex-end;margin-bottom:18px}
+.settings .f{width:auto}.settings input{width:90px}.settings select{width:130px}
+.settings p{margin:0;font-size:12.5px;color:var(--ink-3);max-width:46ch}
+
+dialog{border:0;border-radius:20px;padding:0;width:min(580px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:var(--backdrop)}
+dialog form{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px 6px}
+.dlg-head h2{font:600 18px/1.25 var(--f-num)}
+.dlg-body{padding:12px 20px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dlg-body .span2{grid-column:span 2}
+.dlg-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 20px 18px;border-top:1px solid var(--line)}
+.grow{flex:1}
+.term-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.term-row input{width:96px}
+.dlg-sub{grid-column:span 2;margin:0;color:var(--ink-2);font-size:13px}
+.sync-choices{grid-column:span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sync-opt{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;color:var(--ink)}
+.sync-opt:hover{border-color:var(--teal)}.sync-opt strong{font:600 15px/1.3 var(--f-num)}.sync-opt span{font-size:12.5px;color:var(--ink-2)}
+
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:28px 16px;border:2px dashed var(--teal);border-radius:16px;background:var(--panel-2);cursor:pointer}
+.drop.over{background:var(--teal-soft)}
+.drop svg{width:34px;height:34px;fill:none;stroke:var(--teal-ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.drop strong{font:600 16px/1.3 var(--f-num)}.drop span{color:var(--ink-2);font-size:13px;max-width:56ch}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.status-line{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;color:var(--ink-2)}
+.status-line.err{color:var(--crit)}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}
+.preview td{padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.preview th{padding:6px 8px;text-align:left;font-size:11px;color:var(--ink-3);white-space:nowrap}
+.why{font-size:11.5px;color:var(--ok);font-weight:600}
+.unsure{font-size:11.5px;color:var(--warn);font-weight:600}
+.done-tag{font-size:12px;font-weight:700;color:var(--ok)}
+.desc-cell{max-width:340px;white-space:normal;overflow-wrap:anywhere}
+.match-sel{min-width:200px;padding:6px 8px;font-size:13px}
+.stmt-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.stmt-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:10px 12px;border-radius:12px;background:var(--panel-2);font-size:13px}
+.save-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin-top:14px}
+
+.sync-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sync-bar .state{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ink-3);display:inline-block}
+.dot.on{background:var(--ok)}.dot.off{background:var(--ink-3)}.dot.err{background:var(--crit)}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);z-index:50;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}.toast.crit{background:var(--crit);color:#fff}
+
+@media(max-width:1100px){.span-7,.span-5{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bigcal{grid-template-columns:minmax(0,1fr)}.day-panel{position:static}}
+@media(max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:fixed;top:auto;left:0;right:0;bottom:0;height:auto;flex-direction:row;justify-content:space-around;gap:2px;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border-radius:20px 20px 0 0;z-index:30;overflow-x:auto}
+  .brand{display:none}.rail a{width:auto;flex:1 0 auto;min-width:56px;padding:7px 2px;font-size:10px}.rail svg{width:20px;height:20px}
+  .main{padding-bottom:104px}
+  .span-8,.span-4{grid-column:span 12}
+  .pipe{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}.pipe::before{display:none}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .dlg-body{grid-template-columns:minmax(0,1fr)}.dlg-body .span2,.dlg-sub,.sync-choices{grid-column:span 1}.sync-choices{grid-template-columns:minmax(0,1fr)}
+  .hist li{grid-template-columns:90px minmax(0,1fr) auto}.hist li .note{grid-column:1/-1}
+  .bc-day{min-height:56px;padding:4px;align-items:center}.bc-day .ev,.bc-day .ev-more{display:none}.bc-dots{display:flex;justify-content:center}.bc-head span{padding:0;text-align:center}
+}
+@media(max-width:480px){.kpis{grid-template-columns:minmax(0,1fr)}.top h1{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Sections">
+    <div class="brand" aria-hidden="true">PT</div>
+    <a data-nav="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Overview</a>
+    <a data-nav="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a data-nav="projects"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3z"/></svg>Projects</a>
+    <a data-nav="payments"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/></svg>Payments</a>
+    <a data-nav="revenue"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Revenue</a>
+    <a data-nav="statements"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Statements</a>
+  </nav>
+
+  <main class="main">
+    <header class="top">
+      <div><h1 id="viewTitle">Overview</h1><p class="sub" id="viewSub"></p></div>
+      <div class="top-actions">
+        <button type="button" class="btn ghost" id="btnRmEx" hidden>Remove example projects</button>
+        <button type="button" class="btn primary" data-action="new-project">+ New project</button>
+      </div>
+    </header>
+    <p id="banner" class="banner" hidden></p>
+
+    <!-- OVERVIEW -->
+    <section id="view-overview" class="view grid" aria-label="Overview">
+      <div class="kpis span-12" id="kpis"></div>
+      <article class="panel span-7">
+        <div class="panel-head"><h2>Reminders</h2><span class="tag" id="remCount">Loading</span></div>
+        <ul class="rem-list" id="reminders"></ul>
+      </article>
+      <article class="panel span-5">
+        <div class="panel-head"><h2>Calendar</h2>
+          <div class="cal-nav"><button type="button" class="icon-btn" data-action="mini-prev" aria-label="Previous month">&#8249;</button><span class="cal-title" id="miniTitle"></span><button type="button" class="icon-btn" data-action="mini-next" aria-label="Next month">&#8250;</button></div>
+        </div>
+        <div id="mini"></div>
+        <div class="legend" style="margin-top:10px"><span><i class="dw"></i>Deliverable</span><span><i class="dp"></i>Payment</span><span><i class="dt"></i>To-do</span><a class="lnk" data-action="goto-calendar">Full calendar</a></div>
+        <ul class="day-list" id="miniDay"></ul>
+      </article>
+      <article class="panel span-8">
+        <div class="panel-head"><h2>Project pipeline</h2><span class="tag" id="pipeTotal"></span></div>
+        <ol class="pipe" id="pipeline"></ol>
+        <p class="pipe-note">Select a stage to see its projects.</p>
+      </article>
+      <article class="panel span-4"><div class="panel-head"><h2>Collected</h2></div><div class="donut-wrap" id="donut"></div></article>
+      <article class="panel span-12">
+        <div class="panel-head"><h2>Payments falling due vs received</h2><div class="legend" style="margin:0"><span><i style="background:var(--indigo)"></i>Falling due</span><span><i style="background:var(--teal)"></i>Received</span></div></div>
+        <div class="chart-wrap" id="cashChart"></div>
+      </article>
+    </section>
+
+    <!-- CALENDAR -->
+    <section id="view-calendar" class="view" aria-label="Calendar" hidden>
+      <div class="panel sync-bar">
+        <div class="state"><span class="dot" id="syncDot"></span><strong>Calendar &amp; sync</strong><span class="muted" id="syncState"></span></div>
+        <div class="top-actions" id="syncActions"></div>
+      </div>
+      <div class="bigcal">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="cal-nav"><button type="button" class="icon-btn" data-action="bc-prev" aria-label="Previous month">&#8249;</button><h2 class="cal-title" id="bcTitle"></h2><button type="button" class="icon-btn" data-action="bc-next" aria-label="Next month">&#8250;</button><button type="button" class="btn ghost sm" data-action="bc-today">Today</button></div>
+            <div class="legend" style="margin:0"><span><i style="background:var(--indigo)"></i>Start</span><span><i style="background:var(--teal)"></i>Due</span><span><i style="background:var(--yellow)"></i>Payment</span><span><i style="background:var(--ink-3)"></i>To-do</span></div>
+          </div>
+          <div id="bigCal"></div>
+        </div>
+        <aside class="panel day-panel" id="dayPanel" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="view-projects" class="view" aria-label="Projects" hidden>
+      <div class="toolbar">
+        <label class="vh" for="q">Search projects</label>
+        <input type="search" id="q" placeholder="Search project, client or notes">
+        <div class="chips" id="statusChips" role="group" aria-label="Filter by status"></div>
+      </div>
+      <div class="panel"><div class="table-wrap"><table class="tbl" id="projTable"></table></div></div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section id="view-payments" class="view" aria-label="Payment terms" hidden>
+      <div class="panel settings">
+        <label class="f" for="setInterval">Remind me every (days)<input id="setInterval" type="number" min="1" max="90" step="1" inputmode="numeric"></label>
+        <label class="f" for="setCurrency">Currency<select id="setCurrency"></select></label>
+        <p>Each project gets a check-in reminder on this cycle from its start date until fully paid, plus warnings when payment is close to due or late.</p>
+      </div>
+      <div class="panel"><div class="table-wrap"><table class="tbl" id="payTable"></table></div></div>
+    </section>
+
+    <!-- REVENUE -->
+    <section id="view-revenue" class="view" aria-label="Revenue and profit" hidden>
+      <div class="toolbar">
+        <button type="button" class="icon-btn" data-action="rev-prev" aria-label="Previous month">&#8249;</button>
+        <h2 class="cal-title" id="revTitle" style="font:600 17px/1 var(--f-num)"></h2>
+        <button type="button" class="icon-btn" data-action="rev-next" aria-label="Next month">&#8250;</button>
+        <button type="button" class="btn ghost sm" data-action="rev-today">This month</button>
+      </div>
+      <div class="kpis" id="revKpis" style="margin-bottom:18px"></div>
+      <div class="grid">
+        <article class="panel span-12">
+          <div class="panel-head"><h2>Last 12 months</h2><div class="legend" style="margin:0"><span><i style="background:var(--teal)"></i>Revenue</span><span><i style="background:var(--yellow)"></i>Expenses</span><span><i style="background:var(--indigo)"></i>Profit</span></div></div>
+          <div class="chart-wrap" id="revChart"></div>
+        </article>
+        <article class="panel span-12">
+          <div class="panel-head"><h2 id="revMonthHead">This month by project</h2></div>
+          <div class="table-wrap"><table class="tbl" id="revMonthTable" style="min-width:560px"></table></div>
+        </article>
+        <article class="panel span-12">
+          <div class="panel-head"><h2>Profit by project, all time</h2><span class="tag">Add expenses from a project's row</span></div>
+          <div class="table-wrap"><table class="tbl" id="revAllTable"></table></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- STATEMENTS -->
+    <section id="view-statements" class="view" aria-label="Bank statements" hidden>
+      <div class="panel" style="margin-bottom:18px">
+        <label class="drop" id="drop" for="fileInput">
+          <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <strong>Import a bank statement</strong>
+          <span>CSV, Excel or PDF. Money-in rows are matched to unpaid projects by amount and client name; you confirm each match before it is recorded.</span>
+          <input type="file" id="fileInput" class="vh" accept=".csv,.xlsx,.xls,.xlsm,.pdf">
+        </label>
+        <div id="parseStatus"></div>
+      </div>
+      <div class="panel" id="mapPanel" style="margin-bottom:18px" hidden></div>
+      <div class="panel" id="matchPanel" style="margin-bottom:18px" hidden></div>
+      <div class="panel"><div class="panel-head"><h2>Imported statements</h2></div><ul class="stmt-list" id="stmtList"></ul></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlgProject"><form id="formProject" method="dialog" novalidate>
+  <div class="dlg-head"><h2 id="dlgProjectTitle">New project</h2><button type="button" class="icon-btn" data-action="close-dlg" aria-label="Close">&times;</button></div>
+  <div class="dlg-body">
+    <label class="f span2" for="fName">Project name<input id="fName" maxlength="120" required placeholder="e.g. Serum launch reel"></label>
+    <label class="f" for="fClient">Client / brand<input id="fClient" maxlength="120" placeholder="e.g. Glowlab"></label>
+    <label class="f" for="fPic">Project PIC<input id="fPic" maxlength="80" placeholder="Person in charge"></label>
+    <label class="f" for="fStart">Project date<input id="fStart" type="date" required></label>
+    <label class="f" for="fDue">Deliverable due date<input id="fDue" type="date"></label>
+    <div class="f span2"><label>Platforms</label><div class="chips" id="fPlatforms"></div></div>
+    <label class="f" for="fStatus">Project status<select id="fStatus"></select></label>
+    <label class="f" for="fNumber">Numbering<input id="fNumber" readonly></label>
+    <label class="f" for="fFee">Payment amount<input id="fFee" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label>
+    <label class="f" for="fInsight">Insight reminder (days after posting)<input id="fInsight" type="number" min="0" max="365" step="1" inputmode="numeric" placeholder="leave blank for none"></label>
+    <div class="f span2"><label for="fTerm">Payment terms (days from project date)</label>
+      <div class="term-row"><input id="fTerm" type="number" min="0" max="365" step="1" inputmode="numeric"><div class="chips" id="termChips"></div></div>
+      <p class="hint" id="fTermHint"></p>
+    </div>
+    <label class="f span2" for="fNotes">Remark<textarea id="fNotes" rows="2" maxlength="1000" placeholder="Anything else to note"></textarea></label>
+    <p class="dlg-sub neg" id="fErr" hidden></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn danger" id="btnDelete" hidden>Delete project</button>
+    <span class="grow"></span>
+    <button type="button" class="btn ghost" data-action="close-dlg">Cancel</button>
+    <button type="submit" class="btn primary" id="btnSaveProject">Save project</button>
+  </div>
+</form></dialog>
+
+<dialog id="dlgMoney"><form id="formMoney" method="dialog" novalidate>
+  <div class="dlg-head"><h2 id="dlgMoneyTitle">Record payment</h2><button type="button" class="icon-btn" data-action="close-dlg" aria-label="Close">&times;</button></div>
+  <div class="dlg-body">
+    <p class="dlg-sub"><strong id="moneyProj"></strong><br><span id="moneyBal"></span></p>
+    <label class="f" for="mAmount"><span id="mAmountLbl">Amount received</span><input id="mAmount" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+    <label class="f" for="mDate"><span id="mDateLbl">Date received</span><input id="mDate" type="date" required></label>
+    <label class="f span2" for="mNote"><span id="mNoteLbl">Reference</span><input id="mNote" maxlength="160"></label>
+    <p class="dlg-sub neg" id="mErr" hidden></p>
+  </div>
+  <div class="dlg-foot"><span class="grow"></span><button type="button" class="btn ghost" data-action="close-dlg">Cancel</button><button type="submit" class="btn yellow" id="btnSaveMoney">Record</button></div>
+</form></dialog>
+
+<dialog id="dlgTodo"><form id="formTodo" method="dialog" novalidate>
+  <div class="dlg-head"><h2 id="dlgTodoTitle">Add to-do</h2><button type="button" class="icon-btn" data-action="close-dlg" aria-label="Close">&times;</button></div>
+  <div class="dlg-body">
+    <label class="f span2" for="tTitle">To-do<input id="tTitle" maxlength="160" required placeholder="e.g. Send invoice to Kopi Lane"></label>
+    <label class="f" for="tDate">Date<input id="tDate" type="date" required></label>
+    <label class="f" for="tProject">Project<select id="tProject"></select></label>
+    <label class="f span2" for="tNote">Note<input id="tNote" maxlength="300"></label>
+    <label class="f span2" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="tDone" style="width:18px;height:18px">Done</label>
+    <p class="dlg-sub neg" id="tErr" hidden></p>
+  </div>
+  <div class="dlg-foot"><button type="button" class="btn danger" id="btnDeleteTodo" hidden>Delete</button><span class="grow"></span><button type="button" class="btn ghost" data-action="close-dlg">Cancel</button><button type="submit" class="btn primary" id="btnSaveTodo">Save</button></div>
+</form></dialog>
+
+<dialog id="dlgSync"><form method="dialog">
+  <div class="dlg-head"><h2>Keep your data on your devices?</h2><button type="button" class="icon-btn" data-action="sync-later" aria-label="Close">&times;</button></div>
+  <div class="dlg-body">
+    <p class="dlg-sub">Sign in with Google to save your projects in your own Google Drive, so the same data shows on your phone and computer. Only this app's own file is used — it cannot see your other Drive files. You can also just keep everything on this device.</p>
+    <div class="sync-choices">
+      <button type="button" class="sync-opt" data-action="sync-choose" data-choice="google"><strong>Sync with Google Drive</strong><span>Sign in once; your data syncs across your devices and is backed up in your Drive.</span></button>
+      <button type="button" class="sync-opt" data-action="sync-choose" data-choice="local"><strong>Keep on this device only</strong><span>No sign-in. Data stays in this browser. You can turn on sync later from the Calendar page.</span></button>
+    </div>
+    <p class="dlg-sub muted" id="syncUnavailable" hidden>Google Drive sync is not set up for this copy yet, so data will stay on this device for now.</p>
+  </div>
+  <div class="dlg-foot"><span class="grow"></span><button type="button" class="btn ghost" data-action="sync-later">Not now</button></div>
+</form></dialog>
+
+<dialog id="dlgAssign"><form method="dialog">
+  <div class="dlg-head"><h2>Assign to project</h2><button type="button" class="icon-btn" data-action="close-dlg" aria-label="Close">&times;</button></div>
+  <div class="dlg-body"><label class="f span2" for="aProject">Project<select id="aProject"></select></label></div>
+  <div class="dlg-foot"><span class="grow"></span><button type="button" class="btn ghost" data-action="close-dlg">Cancel</button><button type="button" class="btn primary" id="btnAssign">Assign</button></div>
+</form></dialog>
+
+<div id="lock" class="lock" hidden>
+  <div class="lock-card">
+    <div class="lock-logo">PT</div>
+    <h1>Project Payment Tracker</h1>
+    <p id="lockMsg">This tool is for approved accounts only. Sign in with Google to continue.</p>
+    <div class="lock-actions" id="lockActions"></div>
+    <p class="lock-foot" id="lockFoot"></p>
+  </div>
+</div>
+<style>
+.lock{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+.lock-card{max-width:420px;width:100%;text-align:center;background:var(--panel);border-radius:22px;box-shadow:var(--shadow);padding:34px 28px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.lock-logo{width:56px;height:56px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:700 18px/1 var(--f-num)}
+.lock-card h1{font:600 22px/1.2 var(--f-num)}
+.lock-card p{color:var(--ink-2);margin:0}
+.lock-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.lock-foot{font-size:12.5px;color:var(--ink-3)}
+.lock.denied .lock-logo{background:var(--crit)}
+</style>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
