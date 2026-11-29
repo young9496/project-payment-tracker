@@ -461,6 +461,10 @@ async function doSignIn() {
 /* ---------- access gate ---------- */
 const C = () => window.PT_CONFIG || {};
 function gateOn() { return !!(C().allowlistSheetUrl || (C().allowedUsers || []).length || (C().allowedHashes || []).length); }
+function passwordGateOn() { return !!C().passwordHash; }
+// Remember an unlock on this device (stores the HASH, never the password).
+// Changing the password (new hash) re-locks everyone automatically.
+function unlocked() { try { return localStorage.getItem("pt_unlock") === String(C().passwordHash); } catch { return false; } }
 function baked() { return (C().allowedUsers || []).map(s => String(s).toLowerCase()); }
 async function sha256(str) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
@@ -485,6 +489,25 @@ function showLock(state, email) {
   lock.hidden = false; lock.className = "lock" + (state === "denied" ? " denied" : "");
   acts.innerHTML = ""; foot.textContent = "";
   const btn = (label, fn, kind = "primary") => { const b = document.createElement("button"); b.type = "button"; b.className = "btn " + kind; b.textContent = label; b.onclick = fn; acts.appendChild(b); };
+  if (passwordGateOn()) {
+    $("lock").querySelector("h1").textContent = "Project Payment Tracker";
+    msg.textContent = state === "bad" ? "That password didn't match. Try again." : "Enter the password to open this tool.";
+    const input = document.createElement("input");
+    input.type = "password"; input.className = "lock-input"; input.placeholder = "Password"; input.autocomplete = "current-password";
+    acts.appendChild(input);
+    const submit = async () => {
+      const v = input.value.trim(); if (!v) return;
+      if (await sha256(v) === String(C().passwordHash).toLowerCase()) {
+        try { localStorage.setItem("pt_unlock", String(C().passwordHash)); } catch {}
+        unlock();
+      } else { showLock("bad"); }
+    };
+    input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+    btn("Unlock", submit);
+    foot.textContent = "Ask the owner for the password.";
+    setTimeout(() => input.focus(), 50);
+    return;
+  }
   if (!D.driveConfigured()) {
     msg.textContent = "This tool is limited to approved accounts, but Google sign-in has not been set up for this copy yet, so access can't be checked. See the README to add the Google client ID.";
     return;
@@ -675,6 +698,12 @@ async function boot() {
   render();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("service-worker.js").catch(() => {});
   document.addEventListener("visibilitychange", () => { if (!document.hidden && D.signedIn()) syncPull(true); });
+
+  if (passwordGateOn() && !unlocked()) {
+    // Password build: stay locked until the shared password is entered.
+    showLock("prompt");
+    return;
+  }
 
   if (gateOn()) {
     // Approved-accounts-only build: stay locked until an allowed Google sign-in.

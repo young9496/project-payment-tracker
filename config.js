@@ -7,6 +7,16 @@ window.PT_CONFIG = {
   // Example: "123456789012-abcd....apps.googleusercontent.com"
   googleClientId: "",
 
+  // ---- Password gate (no Google Cloud needed) ----
+  // Lock the whole app behind one shared password. Store the SHA-256 hash of the
+  // password here (never the password itself), so the real password is NOT shown
+  // in this public file. To set or change it: pick a password, get its SHA-256
+  // (ask Claude, or any "sha256" tool), paste the hash below, and redeploy.
+  // Leave empty ("") to keep the app open (no password).
+  // Anyone with the password can get in; to cut access, change the password
+  // (new hash) and redeploy — everyone must re-enter the new one.
+  passwordHash: "",
+
   // Access control. When either setting below is used, the app stays locked
   // until the person signs in with Google AND their email is approved.
   //
