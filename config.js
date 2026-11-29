@@ -24,9 +24,11 @@ window.PT_CONFIG = {
   //    ever unreachable. Leave everything empty (and the URL empty) to let
   //    anyone use the app.
   allowedUsers: [],
+  // Temporarily OPEN for testing (device-only, no sign-in). Re-add the two
+  // approved hashes here and redeploy once the Google client ID is set up.
   allowedHashes: [
-    "13e67815f6f36a20613fc5c3169630b0a36e0feb994dbb1bb81cff54a6bbe76b", // approved user 1
-    "97e8a7e7a1bed6666f091252d655528ae9963bc15c501da21d28317aa0709e91", // approved user 2
+    // "13e67815f6f36a20613fc5c3169630b0a36e0feb994dbb1bb81cff54a6bbe76b", // approved user 1
+    // "97e8a7e7a1bed6666f091252d655528ae9963bc15c501da21d28317aa0709e91", // approved user 2
   ],
   //
   // The STRONG gate is Google's own "Test users" list (see README): add the
