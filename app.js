@@ -217,6 +217,7 @@ function renderPayments() {
   const iv = $("setInterval"), c = $("setCurrency");
   if (document.activeElement !== iv) iv.value = interval();
   if (document.activeElement !== c) c.value = cur();
+  $("setNotify").checked = !!S.data.settings.notify;
   const head = "<thead><tr><th>Project</th><th class='r'>Fee</th><th class='r'>Term</th><th>Start → payment due</th><th>Time left</th><th class='r'>Received</th><th class='r'>Balance</th><th>Next check-in</th><th>Status</th><th><span class='vh'>Actions</span></th></tr></thead>";
   let body;
   if (loading()) body = "<tr><td colspan='10' class='muted'>Loading…</td></tr>";
@@ -567,6 +568,7 @@ document.addEventListener("change", async e => {
   else if (el.dataset.map) { const st = S.stmt; if (!st) return; if (el.dataset.map === "order") st.order = el.value; else st.map[el.dataset.map] = +el.value; if (el.dataset.map === "credit" && +el.value >= 0) st.map.amount = -1; if (el.dataset.map === "amount" && +el.value >= 0) st.map.credit = -1; st.credits = L.finishCredits(L.creditsFromTable(st.data, st.map, st.order), projects(), interval()); renderStatements(); }
   else if (el.id === "setInterval") { const v = L.clampInterval(el.value); el.value = v; if (v !== interval()) await mutate(d => { d.settings.interval = v; }, `Reminders every ${L.plural(v, "day")}.`); }
   else if (el.id === "setCurrency") await mutate(d => { d.settings.currency = el.value; });
+  else if (el.id === "setNotify") { if (el.checked && "Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} } await mutate(d => { d.settings.notify = el.checked; }, el.checked ? "Reminder notifications on." : "Reminder notifications off."); maybeNotify(); }
   else if (el.id === "fileInput") handleFile(el.files && el.files[0]);
 });
 $("q").addEventListener("input", e => { S.q = e.target.value; renderProjects(); });
@@ -647,6 +649,22 @@ function addExamples(d) {
   );
 }
 
+// Optional, opt-in nudge: once a day, if the viewer ticked notifications and
+// the browser allows them, show one system notification summarising today's
+// reminders. Reminders always appear on the Overview page regardless.
+function maybeNotify() {
+  try {
+    if (!S.data.settings.notify || !("Notification" in window) || Notification.permission !== "granted") return;
+    const today = L.todayISO();
+    if (S.data.settings.notifyLast === today) return;
+    const rem = L.reminders(projects(), interval(), cur());
+    if (!rem.length) return;
+    S.data.settings.notifyLast = today; D.saveLocal(S.data); schedulePush();
+    const body = rem.slice(0, 4).map(r => "• " + r.title + " — " + r.project.name).join("\n") + (rem.length > 4 ? `\n…and ${rem.length - 4} more` : "");
+    new Notification(`${L.plural(rem.length, "reminder")} today`, { body, icon: "icons/icon-192.png" });
+  } catch {}
+}
+
 /* ---------- boot ---------- */
 async function boot() {
   const h = location.hash.replace("#", ""); if (VIEWS[h]) S.view = h;
@@ -662,7 +680,7 @@ async function boot() {
     // Approved-accounts-only build: stay locked until an allowed Google sign-in.
     showLock("prompt");
     if (D.driveConfigured() && D.wasSignedIn()) {
-      try { const { email } = await D.signIn(); if (await isApproved(email)) { unlock(); await syncPull(true); } else { D.signOut(); showLock("denied", email); } }
+      try { const { email } = await D.signIn(); if (await isApproved(email)) { unlock(); await syncPull(true); maybeNotify(); } else { D.signOut(); showLock("denied", email); } }
       catch { showLock("prompt"); }
     }
     return;
@@ -675,5 +693,6 @@ async function boot() {
     renderSyncBar();
   }
   if (!local || !S.data.settings.syncChoice) maybePrompt();
+  maybeNotify();
 }
 boot();

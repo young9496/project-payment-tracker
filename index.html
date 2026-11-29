@@ -369,7 +369,8 @@ dialog form{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
       <div class="panel settings">
         <label class="f" for="setInterval">Remind me every (days)<input id="setInterval" type="number" min="1" max="90" step="1" inputmode="numeric"></label>
         <label class="f" for="setCurrency">Currency<select id="setCurrency"></select></label>
-        <p>Each project gets a check-in reminder on this cycle from its start date until fully paid, plus warnings when payment is close to due or late.</p>
+        <label class="f" for="setNotify" style="flex-direction:row;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="setNotify" style="width:18px;height:18px">Notify me of reminders when I open the app</label>
+        <p>Each project gets a check-in reminder on this cycle from its start date until fully paid, plus warnings when payment is close to due or late. Reminders always show on Overview; the notification is an extra nudge and is off until you tick it.</p>
       </div>
       <div class="panel"><div class="table-wrap"><table class="tbl" id="payTable"></table></div></div>
     </section>
